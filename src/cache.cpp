@@ -36,6 +36,10 @@ std::string Cache::getValue(const std::string& key) { //to fetch the value form 
     if (cacheMap.find(key) == cacheMap.end()) {
         return "Value NOT found!\n";
     }
+    else if(is_expired(cacheMap[key]->expires_at)){
+        return "Value not found ttl expired";
+    }
+
     Node* target = cacheMap[key];
 
     disconnect(target);
@@ -44,7 +48,7 @@ std::string Cache::getValue(const std::string& key) { //to fetch the value form 
 }
 
 
-void Cache::putValue(const std::string& key, const std::string& value) {
+void Cache::putValue(const std::string& key, const std::string& value){
     if (cacheMap.find(key) != cacheMap.end()) { //if node with the same key exists(even if same value mapped to that key --> idempotent write)
         Node* existing = cacheMap[key];
         existing->value = value;
@@ -58,7 +62,7 @@ void Cache::putValue(const std::string& key, const std::string& value) {
         return;
     }
 
-    Node* newNode = new Node{key, value, nullptr, nullptr}; //for new node creation
+    Node* newNode = new Node{key, value, 0, nullptr, nullptr}; //for new node creation
 
     if (cacheMap.size() >= max_size) { //delete from end of the DLL
         Node* victim = tail; //points to the last node in the DLL
@@ -68,7 +72,19 @@ void Cache::putValue(const std::string& key, const std::string& value) {
         delete victim; //delete the node
     }
     cacheMap[key] = newNode;
+    newNode->expires_at = set_expiry(); //set the expiry time for the particular node
     attachToHead(newNode); //add node at front
 }
 
+int64_t Cache::set_expiry(){
+    using namespace std::chrono;
+    auto now = system_clock::now();
+    return duration_cast<seconds>((now + (seconds)default_ttl_sec).time_since_epoch()).count();
+}
+
+bool Cache::is_expired(int64_t expires_at){
+    using namespace std::chrono;
+    int64_t now = duration_cast<seconds>(system_clock::now().time_since_epoch()).count();
+    return now >= expires_at;
+}
 

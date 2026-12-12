@@ -10,6 +10,8 @@
 #include <string>
 #include <unordered_map>
 #include <fstream>
+#include <chrono>
+#include <cstdint>
 
 class Cache{
 
@@ -18,18 +20,20 @@ class Cache{
     struct Node {
         std::string key;
         std::string value;
+        int64_t expires_at;
         Node* prev;
         Node* next;
     };
     std::unordered_map<std::string, Node*> cacheMap;
 
     std::size_t max_size = 0; //junk value will never be present in max_size
+    int64_t default_ttl_sec = 10;
 
-    //const int MAX = 3; //max nodes capable of being present at a time
-
-    Node* head = nullptr; //inline --> to make sure all instances of 'head' and 'tail' are treated as one
+    Node* head = nullptr; 
     Node* tail = nullptr;
 
+    bool is_expired(int64_t expires_at); 
+    int64_t set_expiry();
     public:
 
     //constructor modern way
