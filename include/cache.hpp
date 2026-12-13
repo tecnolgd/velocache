@@ -27,12 +27,11 @@ class Cache{
     std::unordered_map<std::string, Node*> cacheMap;
 
     std::size_t max_size = 0; //junk value will never be present in max_size
-    int64_t default_ttl_sec = 10;
+    int64_t default_ttl_sec = 100;
 
     Node* head = nullptr; 
     Node* tail = nullptr;
 
-    bool is_expired(int64_t expires_at); 
     int64_t set_expiry();
     public:
 
@@ -61,6 +60,8 @@ class Cache{
     void load_from_file();
     void clear_cache(); //to clear the entire cache
     bool contains(const std::string& key) const;
+   
+    bool is_expired(int64_t expires_at); 
 
 };
 #endif

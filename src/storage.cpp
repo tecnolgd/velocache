@@ -17,7 +17,7 @@ void Cache::store_cache_data() {
 
     Node* current = tail;
     while (current) {
-        cacheFile << current->key << "     " << current->value << std::endl;
+        cacheFile << current->key << "\t" << current->value << "\t" << current->expires_at << std::endl;
         current = current->prev;
     }
     std::cout << std::endl;
@@ -32,7 +32,7 @@ void printData(){
    
     cacheFile.open("assets/cache_data.txt", std::ios::in);
 
-    std::cout << " Key  |  Value"<<std::endl;
+    std::cout << "Key | Value | Expires At(sec)"<<std::endl;
 
     while (std::getline(cacheFile, currentLine)) {
         if (currentLine.empty()){ //loop till the n-1 (EOF-1) line

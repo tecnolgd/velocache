@@ -54,6 +54,7 @@ void Cache::putValue(const std::string& key, const std::string& value){
         existing->value = value;
 
         disconnect(existing); //remove that node since it is the recently accessed one
+        existing->expires_at = set_expiry(); //new expiry time since the data(value) is fresh, if not the key
         attachToHead(existing); //attach to the head
         return;
     }
