@@ -37,6 +37,10 @@ std::string Cache::getValue(const std::string& key) { //to fetch the value form 
         return "Value NOT found!\n";
     }
     else if(is_expired(cacheMap[key]->expires_at)){
+        Node* expired_node = cacheMap[key];
+        disconnect(expired_node);
+        cacheMap.erase(key);
+        delete expired_node;
         return "Value not found ttl expired";
     }
 
@@ -48,7 +52,7 @@ std::string Cache::getValue(const std::string& key) { //to fetch the value form 
 }
 
 
-void Cache::putValue(const std::string& key, const std::string& value){
+void Cache::putValue(const std::string& key, const std::string& value, int64_t expires_at){
     if (cacheMap.find(key) != cacheMap.end()) { //if node with the same key exists(even if same value mapped to that key --> idempotent write)
         Node* existing = cacheMap[key];
         existing->value = value;
