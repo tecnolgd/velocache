@@ -52,7 +52,7 @@ class Cache{
     }
 
     std::string getValue(const std::string& key);
-    void putValue(const std::string& key, const std::string& value);
+    void putValue(const std::string& key, const std::string& value, int64_t expires_at = 0); //default value would be zero so the expiry time gets freshly calculated
     void attachToHead(Node* &n);
     void disconnect(Node* n);
 

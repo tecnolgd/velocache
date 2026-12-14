@@ -53,21 +53,23 @@ std::string Cache::getValue(const std::string& key) { //to fetch the value form 
 
 
 void Cache::putValue(const std::string& key, const std::string& value, int64_t expires_at){
+    int64_t final_expiry = (expires_at > 0)? expires_at: set_expiry();
+
     if (cacheMap.find(key) != cacheMap.end()) { //if node with the same key exists(even if same value mapped to that key --> idempotent write)
         Node* existing = cacheMap[key];
         existing->value = value;
 
         disconnect(existing); //remove that node since it is the recently accessed one
-        existing->expires_at = set_expiry(); //new expiry time since the data(value) is fresh, if not the key
+        existing->expires_at = final_expiry; //new expiry time since the data(value) is fresh, if not the key
         attachToHead(existing); //attach to the head
         return;
     }
 
     if (max_size == 0) { //a zero-capacity cache can't store anything, so there's nothing to evict either
         return;
-    }
+     }
 
-    Node* newNode = new Node{key, value, 0, nullptr, nullptr}; //for new node creation
+    Node* newNode = new Node{key, value, final_expiry, nullptr, nullptr}; //for new node creation
 
     if (cacheMap.size() >= max_size) { //delete from end of the DLL
         Node* victim = tail; //points to the last node in the DLL
