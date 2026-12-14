@@ -79,7 +79,7 @@ void Cache::putValue(const std::string& key, const std::string& value, int64_t e
         delete victim; //delete the node
     }
     cacheMap[key] = newNode;
-    newNode->expires_at = set_expiry(); //set the expiry time for the particular node
+    newNode->expires_at = final_expiry; //set the expiry time for the particular node
     attachToHead(newNode); //add node at front
 }
 
