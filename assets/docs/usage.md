@@ -4,6 +4,17 @@
 > To start using velocache, complete the [installation and build procedures](../../README.md#installation--build).    
 > Keep assets/cache_data.txt file open side-by -side to see the cache behavior and LRU logic in real-time.
 
+### Time-to-Live (TTL)
+
+Each entry expires **100 seconds after it is inserted** by default. The current CLI does not provide a way to configure this duration. In C++, `Cache::putValue` also accepts an optional third argument: a positive **absolute Unix timestamp in seconds** specifying the entry's expiration time; passing `0` (or omitting it) uses the default TTL.
+
+```cpp
+cache.putValue("session", "active");                 // expires after the default 100 seconds
+cache.putValue("config", "value", 1893456000);        // expires at the supplied Unix timestamp
+```
+
+Expiration is checked when an entry is retrieved: an expired entry is removed and retrieval reports `Value not found ttl expired`. Expired entries in the persistence file are skipped when the cache starts. There is no background expiration worker; LRU capacity eviction remains a separate policy.
+
 ### The Application flow
 
 > [!NOTE]     

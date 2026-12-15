@@ -29,6 +29,12 @@ The system is built on two primary data structures that work in tandem to provid
     3. **Evict:** Remove the Tail node from the DLL and erase its entry from the Hash-Map.       
     4. **Insert:** Create a new node at the Head and record its pointer in the Hash-Map.
 
+- **TTL Expiration:**
+
+    - Each node stores its expiration time as Unix epoch seconds. A normal `putValue` call assigns the default TTL of 100 seconds; the optional third C++ argument can supply a positive absolute expiration timestamp.
+    - `getValue` checks expiration. If the timestamp is at or before the current time, it removes the node from both the DLL and Hash-Map and reports the expired-key miss. Updating a key replaces its value and expiration.
+    - Expiration is lazy rather than background-driven: entries are purged when retrieved, and expired persisted entries are skipped during loading. TTL expiration is separate from LRU eviction.
+
 - `printData()` Operation:     
 
     1. Opens the file `assets/cache_data.txt`.
@@ -100,6 +106,7 @@ The system is built on two primary data structures that work in tandem to provid
 One of velocache's unique features is its **Smart Hydration** policy.    
 
 - **Tail-to-Head Serialization:** When saving the cache data to a file, velocache traverses the DLL from the Tail to the Head. 
+- **Expiry Persistence:** Each serialized entry includes its expiration timestamp. On startup, entries whose expiry has passed are ignored rather than restored.
 
 - **Why?**  When the system restarts and reads the file line-by-line, the items at the end of the file (**the Head/MRU items**) are the last to be inserted into the fresh DLL. This naturally pushes them to the Head of the new list, perfectly reconstructing the cache's "**state of mind**" from before the shutdown.        
 
