@@ -134,7 +134,6 @@ int validate_file(std::ifstream &fileObj, Cache &cache) {
             // check for empty values as well since even a single string(key) would result in a success which is wrong
             std::getline(ss, value, '\t');
             ss >> expires_at;
-            std::cout << expires_at << std::endl; //debug statement
             if(! cache.is_expired(expires_at)){
                 cache.putValue(key, value, expires_at);
                 success_line_count ++;

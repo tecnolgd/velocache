@@ -41,7 +41,7 @@ std::string Cache::getValue(const std::string& key) { //to fetch the value form 
         disconnect(expired_node);
         cacheMap.erase(key);
         delete expired_node;
-        return "Value not found ttl expired";
+        return "Value NOT found (TTL expired)!";
     }
 
     Node* target = cacheMap[key];

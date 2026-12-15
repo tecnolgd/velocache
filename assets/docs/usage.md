@@ -13,7 +13,7 @@ cache.putValue("session", "active");                 // expires after the defaul
 cache.putValue("config", "value", 1893456000);        // expires at the supplied Unix timestamp
 ```
 
-Expiration is checked when an entry is retrieved: an expired entry is removed and retrieval reports `Value not found ttl expired`. Expired entries in the persistence file are skipped when the cache starts. There is no background expiration worker; LRU capacity eviction remains a separate policy.
+Expiration is checked when an entry is retrieved: an expired entry is removed and retrieval reports `Value NOT found (TTL expired)!`. Expired entries in the persistence file are skipped when the cache starts. There is no background expiration worker; LRU capacity eviction remains a separate policy.
 
 ### The Application flow
 
