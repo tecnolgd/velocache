@@ -37,6 +37,7 @@ Select an option (1-6):
 - **Constant Time Complexity:** $O(1)$ for both `get` and `put` operations via Hash-Map and Doubly Linked List integration.       
 - **Smart Hydration:** Tail-to-Head file serialization ensures cache priority is preserved across system restarts.    
 - **LRU Cache Invalidation:** Automatic memory management with Least Recently Used (LRU) eviction policy when capacity is reached.    
+- **Time-to-Live (TTL):** Entries expire 100 seconds after insertion by default; expired entries are removed when retrieved and are skipped during cache loading.
 - **Persistent Storage:** Filesystem-based cache persistence for recovery after restarts, explicit termination, and supported interruption signals.
 - **Runtime Configurable Capacity:** The cache max size can be set at launch with `--capacity` or `-c`.
 - **Minimal Footprint:** Zero external dependencies; optimized for embedded or sidecar use cases.
@@ -83,6 +84,7 @@ velocache is available as a lightweight pre-built container on Docker Hub.
 > 1. The image is built using Multi-stage compilation(zero build tools inside runtime container) using an alpine base with an image size of ~4.3 Mb.
 > The *Run with persistent Storage* is done to make sure the cache states(contents in `assets/cache_data.txt`) are preserved across container restarts.
 > Currently, the docker build has no option of `Runtime Configuration of Capacity` and hence it defaults to **3**.
+> TTL defaults to **100 seconds**; the CLI and Docker image do not currently expose a TTL configuration option.
 > There is NO command for running the benchmark script as of now.
 
 ### Build from source
