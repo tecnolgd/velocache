@@ -127,14 +127,17 @@ int validate_file(std::ifstream &fileObj, Cache &cache) {
         
         std::stringstream ss(line);
         std::string key, value;
+        int64_t expires_at;
 
-        if(ss >> key){
+        // '\t' acts ad the delimiter: key\tvalue\texpires_at
+        if(std::getline(ss, key, '\t')){
             // check for empty values as well since even a single string(key) would result in a success which is wrong
-            ss >> std::ws;  
-            std::getline(ss, value);
-
-            cache.putValue(key, value);
-            success_line_count ++;
+            std::getline(ss, value, '\t');
+            ss >> expires_at;
+            if(! cache.is_expired(expires_at)){
+                cache.putValue(key, value, expires_at);
+                success_line_count ++;
+            }
         }
     }
 

@@ -7,6 +7,7 @@
 // are private implementation details.
 
 #include <gtest/gtest.h>
+#include <chrono>
 #include <fstream>
 #include <sstream>
 #include "cache.hpp"
@@ -54,6 +55,35 @@ TEST(PutGet, ContainsReflectsWhatWasActuallyStored) {
 
     EXPECT_TRUE(cache.contains("key"));
     EXPECT_FALSE(cache.contains("missing"));
+}
+
+// ---------------------------------------------------------------------------
+// TTL expiration
+// ---------------------------------------------------------------------------
+
+TEST(TTL, ExpiredEntryIsRemovedWhenRetrieved) {
+    Cache cache(3);
+    cache.putValue("expired", "value", 1);
+
+    EXPECT_EQ(cache.getValue("expired"), "Value not found ttl expired");
+    EXPECT_FALSE(cache.contains("expired"));
+}
+
+TEST(TTL, OverwritingAnExpiredEntryMakesTheNewValueAvailable) {
+    Cache cache(3);
+    cache.putValue("key", "old-value", 1);
+    cache.putValue("key", "new-value");
+
+    EXPECT_EQ(cache.getValue("key"), "new-value");
+}
+
+TEST(TTL, FutureExplicitExpiryKeepsEntryAvailable) {
+    Cache cache(3);
+    const auto now = std::chrono::duration_cast<std::chrono::seconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+    cache.putValue("key", "value", now + 60);
+
+    EXPECT_EQ(cache.getValue("key"), "value");
 }
 
 // ---------------------------------------------------------------------------
@@ -123,6 +153,23 @@ TEST(FileIO, StoreThenLoadRestoresAllEntries) {
 
     EXPECT_EQ(reader.getValue("a"), "1");
     EXPECT_EQ(reader.getValue("b"), "2");
+}
+
+TEST(FileIO, LoadingSkipsExpiredEntriesAndRestoresUnexpiredEntries) {
+    const auto now = std::chrono::duration_cast<std::chrono::seconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+    {
+        Cache writer(3);
+        writer.putValue("expired", "old", 1);
+        writer.putValue("valid", "current", now + 60);
+        writer.store_cache_data();
+    }
+
+    Cache reader(3);
+    reader.load_from_file();
+
+    EXPECT_FALSE(reader.contains("expired"));
+    EXPECT_EQ(reader.getValue("valid"), "current");
 }
 
 TEST(FileIO, ClearCacheEmptiesBothMemoryAndTheFile) {
