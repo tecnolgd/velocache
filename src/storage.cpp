@@ -25,6 +25,8 @@ void Cache::store_cache_data() {
 
 //to print DLL data from the file
 void printData(){
+    std::lock_guard<std::mutex> lock(_mtx);
+
     std::fstream cacheFile;
     std::string currentLine;
     std::string previousLine = "";
@@ -75,6 +77,8 @@ void Cache::load_from_file() {
 
 //clear cache
 void Cache::clear_cache() {
+    std::lock_guard<std::mutex> lock(_mtx);
+
     Node* current = head;
     while (current != nullptr) {
         Node* next_node = current->next;

@@ -12,6 +12,7 @@
 #include <fstream>
 #include <chrono>
 #include <cstdint>
+#include <mutex>
 
 class Cache{
 
@@ -31,8 +32,10 @@ class Cache{
 
     Node* head = nullptr; 
     Node* tail = nullptr;
-
+    
     int64_t set_expiry();
+
+    mutable std::mutex _mtx; //'mutable' lets const methods to lock it
     public:
 
     //constructor modern way
