@@ -1,6 +1,7 @@
 # .gitignore file
 
 *build
+*build-tsan
 *assets/*.txt
 *.vscode/
 *assets/*.csv
