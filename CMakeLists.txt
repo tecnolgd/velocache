@@ -29,6 +29,7 @@ enable_testing()
 
 add_executable(test_cache
     tests/test_cache.cpp
+    tests/test_concurrency.cpp
     src/cache.cpp
     src/storage.cpp
     utils/input_validation.cpp

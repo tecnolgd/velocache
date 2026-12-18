@@ -27,11 +27,20 @@ clean:
 # 'cmake-build' is a separate directory from '$(BUILD_DIR)' because it holds
 # CMake's own cache plus the fetched GoogleTest sources (see CMakeLists.txt),
 # which the Makefile-driven build doesn't need or know about.
+# 'cmake-build-tsan' is used whenever you modify locks or add multi-threaded code to verify zero data races.
 TEST_BUILD_DIR = cmake-build
+TSAN_BUILD_DIR = cmake-build-tsan
 
 test:
 	cmake -S . -B $(TEST_BUILD_DIR) -DCMAKE_BUILD_TYPE=Release
 	cmake --build $(TEST_BUILD_DIR)
 	ctest --test-dir $(TEST_BUILD_DIR) --output-on-failure
 
-.PHONY: all clean test # used to treat 'all', 'clean' and 'test' as commands and not files
+test-tsan:
+	cmake -S . -B $(TSAN_BUILD_DIR) -DCMAKE_BUILD_TYPE=Debug \
+		-DCMAKE_CXX_FLAGS="-fsanitize=thread -g -O1 -fPIE" \
+		-DCMAKE_EXE_LINKER_FLAGS="-fsanitize=thread -pie"
+	cmake --build $(TSAN_BUILD_DIR)
+	setarch $$(uname -m) -R ctest --test-dir $(TSAN_BUILD_DIR) --output-on-failure
+
+.PHONY: all clean test test-tsan # used to treat 'all', 'clean' and 'test' as commands and not files
