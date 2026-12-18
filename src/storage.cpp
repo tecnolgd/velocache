@@ -9,6 +9,8 @@
 
 //to save data present in the DLL
 void Cache::store_cache_data() {
+    std::lock_guard<std::mutex> lock(_mtx);
+
     std::fstream cacheFile("assets/cache_data.txt", std::ios::out);
     if (!cacheFile.is_open()) {
         std::cout << "File unable to open";
@@ -25,7 +27,7 @@ void Cache::store_cache_data() {
 
 //to print DLL data from the file
 void printData(){
-    std::lock_guard<std::mutex> lock(_mtx);
+    //std::lock_guard<std::mutex> lock(_mtx); commented out for now as _mtx shows as not defined
 
     std::fstream cacheFile;
     std::string currentLine;
