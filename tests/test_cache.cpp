@@ -10,7 +10,7 @@
 #include <chrono>
 #include <fstream>
 #include <sstream>
-#include "cache.hpp"
+#include "../include/cache.hpp"
 
 namespace {
 const std::string kCacheFile = "assets/cache_data.txt";
@@ -65,7 +65,7 @@ TEST(TTL, ExpiredEntryIsRemovedWhenRetrieved) {
     Cache cache(3);
     cache.putValue("expired", "value", 1);
 
-    EXPECT_EQ(cache.getValue("expired"), "Value not found ttl expired");
+    EXPECT_EQ(cache.getValue("expired"), "Value NOT found (TTL expired)!");
     EXPECT_FALSE(cache.contains("expired"));
 }
 
