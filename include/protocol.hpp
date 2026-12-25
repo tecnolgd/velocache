@@ -5,6 +5,7 @@
 
 #include <cstdint>
 #include <string>
+#include <optional>
 
 enum class CommandType {
 	PUT,
@@ -24,6 +25,7 @@ struct Command {
 };
 
 Command parseCommand(std::string_view raw_line);
+std::optional<std::string> extractFrame(std::string& read_buffer);
 std::string formatOk();
 std::string formatValue(std::string_view val);
 std::string formatNotFound();
