@@ -4,7 +4,7 @@
 #include "../include/protocol.hpp"
 
 TEST(ProtocolParserTest, ValidCommandsAndCaseInsensitivity) {
-    auto c1 = parseCommand("set user1 alice");
+    auto c1 = parseCommand("put user1 alice");
     EXPECT_EQ(c1.type, CommandType::PUT);
     EXPECT_EQ(c1.key, "user1");
     EXPECT_EQ(c1.value, "alice");
