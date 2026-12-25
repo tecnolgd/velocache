@@ -3,7 +3,7 @@ CFLAGS = -I./include -O3 -Wall # '-O3' tells the compiler to optimize for MAX SP
 # 'Wall'adds useful warnings for keeping the code clean
 
 # defining the headers to make the Makefile track changes
-DEPS = include/cache.hpp include/common.hpp include/utils.hpp
+DEPS = include/cache.hpp include/common.hpp include/protocol.hpp include/utils.hpp
 
 BUILD_DIR = build
 
@@ -14,8 +14,8 @@ all: $(BUILD_DIR) v_server v_bench
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
 
-v_server: src/cache.cpp src/storage.cpp apps/server.cpp utils/input_validation.cpp $(DEPS)
-	$(CC) $(CFLAGS) src/cache.cpp src/storage.cpp apps/server.cpp utils/input_validation.cpp -o $(BUILD_DIR)/v_server
+v_server: src/cache.cpp src/storage.cpp src/protocol.cpp apps/server.cpp utils/input_validation.cpp $(DEPS)
+	$(CC) $(CFLAGS) src/cache.cpp src/storage.cpp src/protocol.cpp apps/server.cpp utils/input_validation.cpp -o $(BUILD_DIR)/v_server
 
 v_bench: src/cache.cpp utils/metrics.cpp tests/benchmark.cpp $(DEPS)
 	$(CC) $(CFLAGS) src/cache.cpp utils/metrics.cpp tests/benchmark.cpp -o $(BUILD_DIR)/v_bench
