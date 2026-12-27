@@ -7,7 +7,7 @@ DEPS = include/cache.hpp include/common.hpp include/protocol.hpp include/utils.h
 
 BUILD_DIR = build
 
-all: $(BUILD_DIR) v_server v_bench
+all: $(BUILD_DIR) v_server v_cli v_bench
 # 'all' target ensures '/build` exists before compiling
 
 # create '/build' if it doesn't exists
