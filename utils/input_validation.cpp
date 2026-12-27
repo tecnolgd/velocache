@@ -86,10 +86,10 @@ int getValidatedNumberInput(int maxLimit) {
     return 0;
 }
 
-bool confirmOverwrite(const std::string& key, const Cache &cache) {
+bool confirmOverwrite(const std::string& key, bool exists) {
     std::string input;
     
-    if (cache.contains(key)) {
+    if (exists) {
         while (true) {
             std::cout << "Warning: key '" << key << "' already exists. Overwrite? (y/n): ";
 
