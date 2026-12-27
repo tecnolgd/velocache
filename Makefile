@@ -17,6 +17,9 @@ $(BUILD_DIR):
 v_server: src/cache.cpp src/storage.cpp src/protocol.cpp apps/server.cpp utils/input_validation.cpp $(DEPS)
 	$(CC) $(CFLAGS) src/cache.cpp src/storage.cpp src/protocol.cpp apps/server.cpp utils/input_validation.cpp -o $(BUILD_DIR)/v_server
 
+v_cli: src/protocol.cpp src/storage.cpp apps/cli.cpp utils/input_validation.cpp $(DEPS)
+	$(CC) $(CFLAGS) apps/cli.cpp src/storage.cpp src/protocol.cpp utils/input_validation.cpp -o $(BUILD_DIR)/v_cli
+
 v_bench: src/cache.cpp utils/metrics.cpp tests/benchmark.cpp $(DEPS)
 	$(CC) $(CFLAGS) src/cache.cpp utils/metrics.cpp tests/benchmark.cpp -o $(BUILD_DIR)/v_bench
 
