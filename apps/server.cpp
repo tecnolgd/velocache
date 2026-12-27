@@ -104,11 +104,9 @@ namespace {
         }
         return capacity > 0 ? capacity : defaultCapacity;
     }
-
-        }
-
-
 }
+
+
 
 /*int main(int argc, char* argv[]) {
     int number, choice;
