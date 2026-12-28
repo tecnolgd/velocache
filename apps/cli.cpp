@@ -95,14 +95,14 @@ int main(){
             case 2: 
                 std::cout<<"\n";
                 dataNeeded = getValidatedKeyInput();
-                if (!dataNeeded.empty()) {
+                if (!dataNeeded.empty()) { // Here, the key is described as 'dataNeeded'
+                    std::cout << "Server: " << sendAndReceive(sock_fd, "GET " + dataNeeded + "\n") << "\n";
                 }
-                std::cout << "Server: " << sendAndReceive(sock_fd, "GET " + key + "\n") << "\n";
                 break;
 
             case 3:
                 std::cout<<std::endl;
-                printData();
+                std::cout << "Not Available\n";
                 break;
             
             case 4: 
