@@ -86,10 +86,10 @@ int getValidatedNumberInput(int maxLimit) {
     return 0;
 }
 
-bool confirmOverwrite(const std::string& key, const Cache &cache) {
+bool confirmOverwrite(const std::string& key, bool exists) {
     std::string input;
     
-    if (cache.contains(key)) {
+    if (exists) {
         while (true) {
             std::cout << "Warning: key '" << key << "' already exists. Overwrite? (y/n): ";
 
@@ -115,34 +115,4 @@ bool confirmOverwrite(const std::string& key, const Cache &cache) {
     return true;
 }
 
-//function to load valid data from the files
-int validate_file(std::ifstream &fileObj, Cache &cache) {
-    std::string line;
-    int success_line_count = 0;
 
-    while(std::getline(fileObj, line)){      
-        if(line.empty()){
-            continue;
-        }
-        
-        std::stringstream ss(line);
-        std::string key, value;
-        int64_t expires_at;
-
-        // '\t' acts ad the delimiter: key\tvalue\texpires_at
-        if(std::getline(ss, key, '\t')){
-            // check for empty values as well since even a single string(key) would result in a success which is wrong
-            std::getline(ss, value, '\t');
-            ss >> expires_at;
-            if(! cache.is_expired(expires_at)){
-                cache.putValue(key, value, expires_at);
-                success_line_count ++;
-            }
-        }
-    }
-
-    if(success_line_count > 0){
-        return 1;
-    }
-    return 0;
-}

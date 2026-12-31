@@ -4,7 +4,9 @@
 
 ## 1. High-Level Design
 
-The system is built on two primary data structures that work in tandem to provide constant-time access and ordered eviction.     
+The daemon hosts the cache and accepts newline-delimited commands from local client processes through a Unix domain socket. The interactive CLI is one client; clients do not include or link the cache implementation to perform GET/PUT operations.
+
+The cache itself is built on two primary data structures that work in tandem to provide constant-time access and ordered eviction.
 
 - The Core Components:      
     - **Doubly Linked List (DLL):** Manages the "recency" of data. The Head represents the most recently used (MRU) items, while the Tail represents the least recently used (LRU) items.
@@ -35,12 +37,7 @@ The system is built on two primary data structures that work in tandem to provid
     - `getValue` checks expiration. If the timestamp is at or before the current time, it removes the node from both the DLL and Hash-Map and reports the expired-key miss. Updating a key replaces its value and expiration.
     - Expiration is lazy rather than background-driven: entries are purged when retrieved, and expired persisted entries are skipped during loading. TTL expiration is separate from LRU eviction.
 
-- `printData()` Operation:     
-
-    1. Opens the file `assets/cache_data.txt`.
-    2. A `while` loop is used to read the contents of the file line by line.
-    3. The loop runs and prints line contents with some basic formatting until the `n-1`th line **with data** is encountered and then the `n`th line is printed with an additional `[ Recent ]` label.
-    4. Respective output messages are displayed based on the result of print operation.
+- `getDumpData()` reads the persisted `assets/cache_data.txt` file for the CLI's dump view. It reflects the last saved snapshot, not necessarily every unsaved in-memory change.
 
 - `Cache::store_cache_data()` Operation:  
 
@@ -110,10 +107,25 @@ One of velocache's unique features is its **Smart Hydration** policy.
 
 - **Why?**  When the system restarts and reads the file line-by-line, the items at the end of the file (**the Head/MRU items**) are the last to be inserted into the fresh DLL. This naturally pushes them to the Head of the new list, perfectly reconstructing the cache's "**state of mind**" from before the shutdown.        
 
-## 4. Implementation Details (C++) 
+## 4. Daemon and Client Interface
+
+- `apps/server.cpp` starts an `AF_UNIX` stream socket at `/tmp/velocache.sock`, loads persisted cache data, and accepts client connections.
+- `src/protocol.cpp` parses newline-terminated commands and formats newline-terminated replies. The protocol supports `GET` and `PUT` as well as `SAVE`, `DUMP`, `CLEAR`, and `QUIT`; see the [daemon interface guide](daemon.md).
+- `apps/cli.cpp` is a separate interactive client that connects to the daemon. A client disconnect or `QUIT` ends that client session; it does not stop the daemon.
+- The server currently handles connected clients sequentially and uses a single cache instance protected by cache-level mutexes.
+
+```mermaid
+flowchart LR
+    CLI[Interactive CLI] -->|Unix socket commands| Daemon[velocache daemon]
+    External[Other local process] -->|Unix socket commands| Daemon
+    Daemon --> Cache[In-memory LRU cache]
+    Daemon -->|load/save| File[(assets/cache_data.txt)]
+```
+
+## 5. Implementation Details (C++)
 
 - **Memory Management:** Nodes are dynamically allocated. The system ensures that every Evict call triggers a proper delete to prevent memory leaks in long-running processes.  
 
-- **Header-Only vs. Compiled:** The core engine logic is isolated in `src/cache.cpp` and `include/cache.hpp` to allow for easy integration as a library in other C++ projects.        
+- **Compiled Core:** The cache engine is implemented in `src/cache.cpp` and `include/cache.hpp`; the daemon owns the running cache instance.
 
-- **Optimization:** Uses **-O3 compiler flags** during the build process to maximize throughput, currently clocked at **1.00 M+ ops/sec**.      
+- **Optimization:** The Makefile uses **-O3** for builds. Benchmark results depend on the machine and workload.

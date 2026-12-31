@@ -15,111 +15,29 @@ cache.putValue("config", "value", 1893456000);        // expires at the supplied
 
 Expiration is checked when an entry is retrieved: an expired entry is removed and retrieval reports `Value NOT found (TTL expired)!`. Expired entries in the persistence file are skipped when the cache starts. There is no background expiration worker; LRU capacity eviction remains a separate policy.
 
-### The Application flow
+### Running the daemon and client
 
-> [!NOTE]     
-> A do-while loop is used for multiple sessions with user control to end the session.
+The application has separate daemon and client processes. Start the daemon first;
+it loads persisted entries, defaults to a capacity of **3**, and listens at
+`/tmp/velocache.sock`. Set a different capacity with `--capacity` or `-c`.
 
-1. At the start of the execution of the application, the **server** (`apps/server.cpp`) loads data from the previous session if available.    
-    - This data is loaded from a file called `cache_data.txt` located in the `assets/` folder. (This happens once every new session)   
-    - You can customize the maximum cache capacity with `--capacity` or `-c` when launching the program. If you do not provide a value, the cache defaults to **3**.   
-    - For in-depth details on how this cache server is implemented, check [LRU eviction](https://www.geeksforgeeks.org/dsa/lru-cache-implementation-using-double-linked-lists/).<!--[architecture]() :insert link to hash-map and dll based storage & retrieval of data info in future versions-->
+```bash
+make v_server v_cli
+./build/v_server --capacity 10
+```
 
-2. The application would ask for number of nodes to be stored in the cache.
-    - The maximum capacity of the cache is defined during execution (`./build/v_server`) with the default capacity being set to **3**.
+In another terminal, launch the interactive client:
 
-        ```txt
-        velocache >>>>
-        Cache capacity: 3
-        LOG: Cache loaded from the file
+```bash
+./build/v_cli
+```
 
-        Operations supported
-        1. Data storage
-        2. Data retrieval
-        3. Cache display
-        4. Save Cache
-        5. Clear Cache
-        6. Exit
-        Select an option (1-6):
-        ```
-
-3. Enter the key and data pairs as prompted by the application. By default, the application takes **strings as both key and value** unless modified by the user for their needs and requirements.
-    - If the key already exists in the cache, velocache will display a warning and ask whether to overwrite the existing value.
-
-        - Skipping existing value
-
-            ```txt
-            --- User 1 ---
-            Enter key: 111
-            Warning: key '111' already exists. Overwrite? (y/n): n
-            Skipped duplicate key: 111
-            ```
-        - Overwriting existing value
-
-            ```txt
-            --- User 2 ---
-            Enter key: qqq
-            Warning: key 'qqq' already exists. Overwrite? (y/n): y
-            Overwriting existing value for key: qqq
-            Enter value: 333
-            ```
-
-    - While choosing option **3**, the current cache would be displayed on the console with the recently used element (either **recently** added or retrieved since retrieval changes the location of the key-value pair) labelled for user interpretation.
-
-        ```txt
-        Select an option (1-6): 3
-
-        Key      |  Value
-        * user_k     12345
-        * user_n     1211
-        * 1     1 [ Recent ]
-        ```
-
-    - If the cache is already full (i.e if current capacity of the cache = Max. capacity of the cache), then **eviction of the oldest** data takes place. (Check [Algorithmic Flow](architecture.md#2-algorithmic-flow--complexity) for more details)
-
-    - A log message regarding the data that is to be evicted would be displayed on the console and updated cache would be displayed instantly.
-        ```txt
-        Select an option (1-6): 1
-        Enter number of users: 1
-
-        --- User 1 ---
-        Enter key: user_n
-        Enter value: 1211
-        ALERT: Capacity reached. Evicting: abc#indicates the cache is already full
-        ```
-
-4. The retrieval of value using the key can be achieved from **entering the key** on the console for the respective prompt.
-    - If the key exists, then the corresponding value is displayed on the console with the cache order also getting updated since the retrieval made the data the recently accessed data from the cache.
-        ```txt
-        Select an option (1-6): 2
-
-        Enter key: user_n
-        Getting data: 1211
-        ```
-
-    - If the key doesn't exists, then a message describing the absence of the key would be displayed on the console.
-        ```txt
-        Select an option (1-6): 2
-
-        Enter key: abc
-        Getting data: Value NOT found!
-        ```
-
-5. The cache can be cleared completely bu the user via option **5**(Clear Cache). This operation clears all the nodes and the pointers with resetting `head` and `tail` to `nullptr`. It also clears `cacheMap` and makes its size to **0**. The file(`assets/cache_data.txt`) is also truncated.
-    ```txt
-    Select an option (1-6): 5
-    Clearing cache...
-    Cache cleared successfully.
-    ```
-
-6. Saving the Cache can be done explicitly by the user, or the Cache gets saved implicitly when the application terminates normally via option **6** (Exit). The server also persists cache data when it receives supported termination signals such as **Ctrl+C** (`SIGINT`) and `SIGTERM`.
-
-    ```txt
-    Select an option (1-6): 4
-    Saving cache to disk...
-
-    Cache saved successfully.
-    ```
+The client sends commands to the daemon, which owns the in-memory cache and
+persists it to `assets/cache_data.txt`. The daemon saves on `SAVE` and during a
+normal shutdown, including `SIGINT` (Ctrl+C) and `SIGTERM`. It handles local
+Unix-socket clients; other local processes can use the same text protocol
+directly. See the [daemon interface guide](daemon.md) for commands, responses,
+and a non-C++ client example.
 
 ## The Benchmark tool
 

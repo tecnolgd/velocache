@@ -51,10 +51,16 @@ To keep the codebase stable and ensure your time isn’t wasted, all contributor
 
 ### Local Development
 
-Run the tool from source:    
+Build and run the daemon and its interactive client from source. Start the daemon in one terminal:
 ```bash
 make v_server
-./build/v_server
+./build/v_server --capacity 10
+```
+
+Then connect with the client in another terminal:
+```bash
+make v_cli
+./build/v_cli
 ```
 
 Additionally, run the test suite to make sure all test cases pass.

@@ -15,22 +15,22 @@
 <p align = "center"> A high-performance, in-memory LRU (Least Recently Used) cache engine designed for $O(1)$ operations and reliable state persistence</p>
 
 
-## Sample Menu
+## Quick Start
 
- ```txt
-velocache >>>>
-Cache capacity: 3
-LOG: Cache loaded from the file
+Build and start the daemon in one terminal, then launch the interactive client in another:
 
-Operations supported
-1. Data storage
-2. Data retrieval
-3. Cache display
-4. Save Cache
-5. Clear Cache
-6. Exit
-Select an option (1-6): 
- ```
+```bash
+make
+./build/v_server --capacity 10
+```
+
+```bash
+./build/v_cli
+```
+
+The daemon listens on the local Unix socket `/tmp/velocache.sock`. See the
+[daemon interface guide](assets/docs/daemon.md) for the newline-delimited protocol
+and examples for other local processes.
 
 ## Key Features:
 
@@ -40,6 +40,7 @@ Select an option (1-6):
 - **Time-to-Live (TTL):** Entries expire 100 seconds after insertion by default; expired entries are removed when retrieved and are skipped during cache loading.
 - **Persistent Storage:** Filesystem-based cache persistence for recovery after restarts, explicit termination, and supported interruption signals.
 - **Runtime Configurable Capacity:** The cache max size can be set at launch with `--capacity` or `-c`.
+- **Standalone Daemon:** External local processes can issue cache commands over a Unix domain socket.
 - **Minimal Footprint:** Zero external dependencies; optimized for embedded or sidecar use cases.
 
 ## Performance data
@@ -58,6 +59,7 @@ Select an option (1-6):
 
 ## Documentation
 - [Architecture](assets/docs/architecture.md)
+- [Daemon interface](assets/docs/daemon.md)
 - [Roadmap](assets/docs/roadmap.md)
 - [Tool usage](assets/docs/usage.md)
 
@@ -104,7 +106,7 @@ From the project directory, run the following commands:
 
 - Using make (recommended)        
     
-    - Build **both** the server and the benchmark tool
+    - Build the daemon, interactive client, and benchmark tool
         ```bash
         make
         ```
@@ -114,7 +116,7 @@ From the project directory, run the following commands:
         ```
 
     - Build and run individualy      
-        - **The Server**:     
+        - **The daemon**:
             ```bash
             make v_server
             ```       
@@ -127,6 +129,12 @@ From the project directory, run the following commands:
                 ```bash
                 ./build/v_server # Capacity defaults to 3
                 ```
+
+        - **The interactive client** (connects to the running daemon):
+            ```bash
+            make v_cli
+            ./build/v_cli
+            ```
     
         - **The Benchmark Tool**:
             ```bash
@@ -151,15 +159,25 @@ From the project directory, run the following commands:
 
 - Manual Build and Run         
 
-    - The Server     
+    - The daemon
         - Build:      
             ```bash
-            g++ src/cache.cpp src/storage.cpp apps/server.cpp utils/input_validation.cpp -I./include -Wall -o build/v_server  
+            g++ src/cache.cpp src/storage.cpp src/protocol.cpp apps/server.cpp utils/input_validation.cpp -I./include -Wall -pthread -o build/v_server
             ```      
-        - Run:         
+        - Run in one terminal:
             ```bash   
-            ./build/v_server
+            ./build/v_server --capacity 10
             ```      
+
+    - The interactive client
+        - Build:
+            ```bash
+            g++ apps/cli.cpp src/protocol.cpp utils/input_validation.cpp -I./include -Wall -o build/v_cli
+            ```
+        - Run in another terminal:
+            ```bash
+            ./build/v_cli
+            ```
 
     - The Benchmark Tool     
         - Build:       

@@ -33,6 +33,8 @@ bool Cache::contains(const std::string& key) const {
 }
 
 std::string Cache::getValue(const std::string& key) { //to fetch the value form the hashmap i.e. 'cacheMap'
+    std::lock_guard<std::mutex> lock(_mtx); //lock
+
     if (cacheMap.find(key) == cacheMap.end()) {
         return "Value NOT found!\n";
     }
@@ -53,6 +55,8 @@ std::string Cache::getValue(const std::string& key) { //to fetch the value form 
 
 
 void Cache::putValue(const std::string& key, const std::string& value, int64_t expires_at){
+    std::lock_guard<std::mutex> lock(_mtx); //lock
+
     int64_t final_expiry = (expires_at > 0)? expires_at: set_expiry();
 
     if (cacheMap.find(key) != cacheMap.end()) { //if node with the same key exists(even if same value mapped to that key --> idempotent write)
@@ -79,7 +83,6 @@ void Cache::putValue(const std::string& key, const std::string& value, int64_t e
         delete victim; //delete the node
     }
     cacheMap[key] = newNode;
-    newNode->expires_at = final_expiry; //set the expiry time for the particular node
     attachToHead(newNode); //add node at front
 }
 

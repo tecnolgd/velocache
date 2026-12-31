@@ -16,7 +16,7 @@ std::string getValidatedValueInput();   //get validated value from user
 int getValidatedNumberInput(int maxLimit = 1000); //get validated number from user
 
 void exportMetricsToCSV(const std::string& opName, double p50, double p95, double p99); //exporting benchmark metrics to CSV
-bool confirmOverwrite(const std::string& key, const Cache &cache); //to handle duplicate key inputs
+bool confirmOverwrite(const std::string& key, bool exists); //to handle duplicate key inputs
 int validate_file(std::ifstream &fileObj, Cache &cache); // to load valid data from the file
 
 #endif
