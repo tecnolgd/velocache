@@ -20,13 +20,14 @@
   - Runtime Cache capacity flag 
   - Time-to-live expiration with persisted expiry timestamps
   - Docker build support
+  - Standalone daemon with a Unix domain socket protocol for external GET/PUT clients
 
 - ◴ **In Progress:** 
   - Robustness improvements and edge-case handling
   - Performance optimization opportunities
   
 - ◌ **Planned:**
-  - Network server capabilities (client-server architecture)
+  - TCP transport (the current daemon supports Unix domain sockets)
   - Cross-platform support (macOS, Windows)
   - Remote access and distributed caching
   - System monitoring stats (CPU, memory, network)
