@@ -53,7 +53,7 @@ Command parseCommand(std::string_view raw_line) {
         return {CommandType::GET, std::move(key), "", 0, ""};
     }
 
-    if (op == "PUT" || op == "PUT") {
+    if (op == "PUT") {
         std::string key, value, extra;
         int64_t ttl = 0;
         if (!(ss >> key >> value)) {

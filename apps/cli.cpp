@@ -118,8 +118,9 @@ int main(){
             }
             case 4:
                 std::cout << "Saving cache to disk..." << std::endl;
-                std::cout << "Cache saved successfully." << std::endl;
                 std::cout << "Server: " << sendAndReceive(sock_fd, "SAVE\n") << "\n";
+                std::cout << "Cache saved successfully." << std::endl;
+
                 break;
 
             case 5: 

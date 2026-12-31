@@ -27,8 +27,6 @@ void Cache::store_cache_data() {
 
 //to print/dump DLL data from the file
 std::string getDumpData(){
-    //std::lock_guard<std::mutex> lock(_mtx); commented out for now as _mtx shows as not defined
-
     std::fstream cacheFile;
     std::string currentLine;
     std::string previousLine = "";
