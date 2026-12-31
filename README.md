@@ -12,7 +12,7 @@
 
 <hr>
 
-<p align = "center"> A high-performance, in-memory LRU (Least Recently Used) cache engine designed for $O(1)$ operations and reliable state persistence</p>
+<p align = "center"> A zero-dependency C++17 LRU cache engine and Unix-socket daemon built for O(1) operations, TTL eviction, and crash-safe state persistence. </p>
 
 
 ## Quick Start
