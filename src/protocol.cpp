@@ -70,7 +70,7 @@ Command parseCommand(std::string_view raw_line) {
         return {CommandType::PUT, std::move(key), std::move(value), ttl, ""};
     }
 
-    if (op == "CLEAR" || op == "SAVE" || op == "QUIT") {
+    if (op == "CLEAR" || op == "SAVE" || op == "DUMP" || op == "QUIT") {
         std::string extra;
         if (ss >> extra) {
             return {CommandType::INVALID, "", "", 0, op + " takes no arguments"};
@@ -78,6 +78,7 @@ Command parseCommand(std::string_view raw_line) {
 	// just a short way to write cause save, vlear and quit use the same notification message format anyways
         CommandType type = (op == "CLEAR") ? CommandType::CLEAR
                          : (op == "SAVE")  ? CommandType::SAVE
+                         : (op == "DUMP")  ? CommandType::DUMP
                                            : CommandType::QUIT;
         return {type, "", "", 0, ""};
     }

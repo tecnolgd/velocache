@@ -11,6 +11,7 @@ enum class CommandType {
 	PUT,
 	GET,
 	SAVE,
+	DUMP,
 	CLEAR,
 	QUIT,
 	INVALID
