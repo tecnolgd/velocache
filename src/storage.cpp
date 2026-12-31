@@ -25,8 +25,8 @@ void Cache::store_cache_data() {
     std::cout << std::endl;
 }
 
-//to print DLL data from the file
-void printData(){
+//to print/dump DLL data from the file
+std::string getDumpData(){
     //std::lock_guard<std::mutex> lock(_mtx); commented out for now as _mtx shows as not defined
 
     std::fstream cacheFile;
@@ -36,7 +36,7 @@ void printData(){
    
     cacheFile.open("assets/cache_data.txt", std::ios::in);
 
-    std::cout << "Key | Value | Expires At(sec)"<<std::endl;
+    std::string out = "Key | Value | Expires At(sec)";
 
     while (std::getline(cacheFile, currentLine)) {
         if (currentLine.empty()){ //loop till the n-1 (EOF-1) line
@@ -44,7 +44,7 @@ void printData(){
         }
         // Print the previous line first (since it wasn't the last line). Executes [total_lines - 1] times
         if (!isFirst) {
-            std::cout << previousLine << std::endl;
+            out += "||" + previousLine;
         }
 
         previousLine = currentLine;
@@ -53,11 +53,9 @@ void printData(){
 
     // The loop ended, meaning 'previousLine' holds the absolute LAST line in the file
     if (!isFirst && !previousLine.empty()) {
-        std::cout << previousLine << "  [ Recent ]" << std::endl;
+        return (out += "||" +  previousLine + " [ Recent ]");
     }
-    else{
-        std::cout<<"Oops! Data cant't be displayed at the moment.\n";
-    }
+    return "Oops! Data cant't be displayed at the moment.";
 }
 
 //load cache data from the last session

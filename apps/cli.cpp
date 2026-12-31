@@ -100,12 +100,23 @@ int main(){
                 }
                 break;
 
-            case 3:
-                std::cout<<std::endl;
-                std::cout << "Not Available\n";
+            case 3:{
+                std::cout<<"Dump Data (from assets/cache_data.txt)\n";
+                std::string reply = sendAndReceive(sock_fd, "DUMP\n");
+                
+                if (reply.rfind("VALUE ", 0) == 0) {
+                    reply.erase(0, 6); // Remove "VALUE " prefix
+                }
+
+                size_t pos = 0;
+                while ((pos = reply.find("||", pos)) != std::string::npos) {
+                    reply.replace(pos, 2, "\n");
+                    pos += 1;
+                }
+                std::cout << "\n" << reply << "\n";
                 break;
-            
-            case 4: 
+            }
+            case 4:
                 std::cout << "Saving cache to disk..." << std::endl;
                 std::cout << "Cache saved successfully." << std::endl;
                 std::cout << "Server: " << sendAndReceive(sock_fd, "SAVE\n") << "\n";
