@@ -53,6 +53,9 @@ std::string executeCommand(Cache& cache, const Command& cmd, bool& client_quit) 
             cache.store_cache_data();
             return formatOk();
 
+        case CommandType::DUMP:
+            return formatValue(getDumpData());
+
         case CommandType::QUIT:
             client_quit = true;
             return formatOk();
