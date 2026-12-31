@@ -39,7 +39,7 @@ std::string executeCommand(Cache& cache, const Command& cmd, bool& client_quit) 
 
         case CommandType::GET: {
             std::string res = cache.getValue(cmd.key);
-            if (res == "Value NOT found!\n" || res == "Value NOT found(TTL expired)!") {
+            if (res == "Value NOT found!\n" || res == "Value NOT found (TTL expired)!") {
                 return formatNotFound();
             }
             return formatValue(res);
