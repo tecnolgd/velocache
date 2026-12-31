@@ -4,6 +4,6 @@
 #include <iostream>
 #include <string>
 
-void printData(); //print cache data form the file
+std::string getDumpData(); //print cache data form the file
 
 #endif
