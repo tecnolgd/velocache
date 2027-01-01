@@ -67,14 +67,61 @@ Additionally, run the test suite to make sure all test cases pass.
 ```bash
 make test # requires Google Tests
 ```
+
+### Continuous Integration (CI)
+
+The `velocache_ci.yml` workflow runs on:
+
+- Every push to `main`
+- Pull requests opened, synchronized, or reopened
+
+For pull requests from contributors other than the repository owner, the workflow
+checks the PR description for the first issue reference in the form `#123` or
+`Fixes #123`. It then verifies that the referenced issue is assigned to the PR
+author. If there is no issue reference, the issue does not exist, or the author
+is not assigned, the workflow comments on the PR and closes it. Repository-owner
+PRs skip this assignment check.
+
+On successful assignment checks, or for pushes to `main`, the Linux CI job:
+
+1. Checks out the repository.
+2. Installs the Linux build tools.
+3. Builds all Makefile targets (`v_server`, `v_cli`, and `v_bench`) with `make all`.
+4. Runs `make test`, which configures CMake, builds the GoogleTest executable,
+   and runs the CTest test entry.
+
+The CTest entry is one executable containing all tests from:
+
+- `tests/test_cache.cpp`
+- `tests/test_concurrency.cpp`
+- `tests/test_protocol.cpp`
+
+Therefore, the CI test target covers all current GoogleTest cases, including
+cache behavior, TTL, eviction, persistence, concurrency, protocol parsing, and
+framing.
+
+### CI limitations
+
+- CI currently runs only on `ubuntu-latest`. Windows and macOS builds are not
+  validated by this workflow.
+- The production Makefile and daemon use POSIX/Linux APIs, including Unix domain
+  sockets. Windows/MSVC support is not currently available.
+- CI does not run `make test-tsan`. ThreadSanitizer is available as a local
+  validation target, but its runtime behavior can vary by kernel/container and
+  may require `setarch`.
+- CI does not run the benchmark executable. It only builds `v_bench`.
+- CI does not build the Docker image or run Docker integration tests.
+- CI does not run network integration tests against a live daemon. The current
+  workflow validates compilation and the GoogleTest suite.
+- CMake downloads GoogleTest on the first test run. CI therefore requires
+  network access to GitHub for that dependency.
+
+Contributors should still run relevant local tests and, where applicable,
+`make test-tsan` before opening a PR. Windows/macOS contributors should clearly
+state which platform-specific behavior was not validated by CI.
  
 ### Current Priorities
+
 Looking for a place to start?
 - Check the [Roadmap](assets/docs/roadmap.md) for planned ideas.
 - Check [Open Issues](https://github.com/tecnolgd/velocache/issues) to find bugs and features you can contribute to.
-
-Some easy wins:
-- Code refactoring
-- Performance improvements
-- Documentation updates (Architecture or Usage docs)
-- Submitting issues or engaging in discussions
