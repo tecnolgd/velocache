@@ -3,19 +3,30 @@
 <div align = "center">
 <a href = "LICENSE.md"><img src = "https://img.shields.io/github/license/tecnolgd/velocache?color=1a1a1a&style=flat-square" alt = "MIT License"></a>
 <a href="https://ftp.gnu.org/gnu/gcc/"><img src="https://img.shields.io/badge/g++-13.3.0%2B-1a1a1a?style=flat-square" alt="g++ 13.3.0+"></a>
-<img src = "https://img.shields.io/badge/storage-filesystem-1a1a1a?style=flat-square" alt = "Storage: Filesystem">
+<a href = "https://github.com/tecnolgd/velocache/issues"><img src = "https://img.shields.io/badge/issues-open-1a1a1a?style=flat-square"></a>
 <a href="https://github.com/tecnolgd/velocache/releases"><img src="https://img.shields.io/github/v/release/tecnolgd/velocache?include_prereleases&color=1a1a1a&style=flat-square?" alt="Release">
 <a href="https://github.com/tecnolgd/velocache/graphs/contributors"><img src="https://img.shields.io/github/contributors/tecnolgd/velocache?color=1a1a1a&style=flat-square" alt="Contributors Badge">
 </a>
-<a href = "#documentation"><img src = "https://img.shields.io/badge/docs-available-1a1a1a?style=flat-square" alt = "Docs"></a>
+<a href = "https://github.com/tecnolgd/velocache/actions/workflows/velocache_ci.yml"><img src = "https://img.shields.io/github/actions/workflow/status/tecnolgd/velocache/velocache_ci.yml?branch=main&color=1a1a1a&style=flat-square" alt="Build">
+ 
 </div>
 
-<hr>
 
 <p align = "center"> A zero-dependency C++17 LRU cache engine and Unix-socket daemon built for O(1) operations, TTL eviction, and crash-safe state persistence. </p>
+<hr>
 
 
-## Quick Start
+<div align = "center">
+
+  <a href = "#quick-run">Quick Run</a> •
+  <a href = "#feature-overview"> Feature Overview</a> •
+  <a href = "#documentation"> Documentation</a> •
+  <a href = "#support-this-project"> Support this project</a>
+  
+</div>
+
+
+## Quick Run
 
 Build and start the daemon in one terminal, then launch the interactive client in another:
 
@@ -32,7 +43,7 @@ The daemon listens on the local Unix socket `/tmp/velocache.sock`. See the
 [daemon interface guide](assets/docs/daemon.md) for the newline-delimited protocol
 and examples for other local processes.
 
-## Key Features:
+## Feature Overview
 
 - **Constant Time Complexity:** $O(1)$ for both `get` and `put` operations via Hash-Map and Doubly Linked List integration.       
 - **Smart Hydration:** Tail-to-Head file serialization ensures cache priority is preserved across system restarts.    
@@ -198,6 +209,14 @@ A huge thanks to the developers contributing to velocache.
 
 - [nvphungdev](https://github.com/nvphungdev)
 - [dhyanagni2001-commits](https://github.com/dhyanagni2001-commits)
+
+## Support This Project
+
+If velocache has positively impacted your workflow, consider:
+- Starring this repository
+- Forking the project
+- Sharing feedback and suggestions
+- [Contributing](CONTRIBUTING.md) to the codebase
 
 ## License   
 MIT
